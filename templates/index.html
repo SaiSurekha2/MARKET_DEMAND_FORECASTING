@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Demand Forecasting Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #7c3aed;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 3rem 1.5rem 4.5rem;
+      text-align: center;
+    }
+    .hero-inner { max-width: 960px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: -2.8rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Metrics Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .metric-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 1.5rem; font-weight: 800; color: var(--navy); }
+    .metric-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* Prediction Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.09);
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .card-title-wrap { display: flex; align-items: center; gap: 0.75rem; }
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .icon-blue { background: #eff6ff; color: var(--primary); }
+    .icon-purple { background: #f5f3ff; color: var(--accent); }
+    .card h2 { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+    .card-desc { font-size: 0.84rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .btn-sample {
+      background: #f1f5f9;
+      color: var(--navy-soft);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-sample:hover { background: #e2e8f0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    input {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-submit {
+      margin-top: 1.15rem;
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .btn-submit:hover { opacity: 0.94; }
+    .btn-submit:active { transform: scale(0.99); }
+
+    .result-box {
+      margin-top: 1.15rem;
+      padding: 0.95rem 1rem;
+      border-radius: 10px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .error-box {
+      margin-top: 1.15rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+    footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="badge">Retail Demand Planning &bull; ML Dashboard</div>
+      <h1>Market Demand Forecasting</h1>
+      <p>
+        Predict next-week unit demand using leak-free historical sales lags or evaluate store-level pricing elasticity with Random Forest models.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Model Performance Strip -->
+    <section class="metrics-strip">
+      <div class="metric-card">
+        <span class="metric-label">Model A &bull; MAE</span>
+        <span class="metric-value">22.08</span>
+        <span class="metric-sub">Historical Lags (RMSE: 40.99)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Model A &bull; WMAPE</span>
+        <span class="metric-value">42.72%</span>
+        <span class="metric-sub">Bias: +2.25 units</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Model B &bull; MAE</span>
+        <span class="metric-value">25.20</span>
+        <span class="metric-sub">Price-Based (RMSE: 42.41)</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Model B &bull; Bias</span>
+        <span class="metric-value">-0.57</span>
+        <span class="metric-sub">WMAPE: 48.79% (near-zero bias)</span>
+      </div>
+    </section>
+
+    <!-- Prediction Cards -->
+    <section class="grid">
+      <!-- Model A -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-box icon-blue">&#128200;</div>
+            <div>
+              <h2>Historical Sales Forecast</h2>
+              <p class="card-desc">Previous 4 weeks + rolling mean</p>
+            </div>
+          </div>
+          <button type="button" class="btn-sample" onclick="fillHistorySample()">Load Sample</button>
+        </div>
+
+        <form action="/predict-history" method="post">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="lag_1">Last Week (Lag 1)</label>
+              <input id="lag_1" type="number" step="any" name="lag_1" placeholder="e.g. 50" required />
+            </div>
+            <div class="form-group">
+              <label for="lag_2">2 Weeks Ago (Lag 2)</label>
+              <input id="lag_2" type="number" step="any" name="lag_2" placeholder="e.g. 48" required />
+            </div>
+            <div class="form-group">
+              <label for="lag_3">3 Weeks Ago (Lag 3)</label>
+              <input id="lag_3" type="number" step="any" name="lag_3" placeholder="e.g. 52" required />
+            </div>
+            <div class="form-group">
+              <label for="lag_4">4 Weeks Ago (Lag 4)</label>
+              <input id="lag_4" type="number" step="any" name="lag_4" placeholder="e.g. 49" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit btn-blue">Forecast Next Week &rarr;</button>
+        </form>
+
+        {% if history_result %}
+          <div class="result-box"><span>&#9989;</span><span>{{ history_result }}</span></div>
+        {% endif %}
+        {% if history_error %}
+          <div class="error-box">{{ history_error }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Model B -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <div class="icon-box icon-purple">&#127991;</div>
+            <div>
+              <h2>Price-Based Demand</h2>
+              <p class="card-desc">Store ID &amp; pricing elasticity</p>
+            </div>
+          </div>
+          <button type="button" class="btn-sample" onclick="fillPriceSample()">Load Sample</button>
+        </div>
+
+        <form action="/predict-price" method="post">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="store_id">Store ID</label>
+              <input id="store_id" type="number" step="1" name="store_id" placeholder="e.g. 8091" required />
+            </div>
+            <div class="form-group">
+              <label for="total_price">Total Price</label>
+              <input id="total_price" type="number" step="any" name="total_price" placeholder="e.g. 150" required />
+            </div>
+            <div class="form-group">
+              <label for="base_price">Base Price</label>
+              <input id="base_price" type="number" step="any" name="base_price" placeholder="e.g. 200" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit btn-purple">Predict Demand &rarr;</button>
+        </form>
+
+        {% if price_result %}
+          <div class="result-box"><span>&#9989;</span><span>{{ price_result }}</span></div>
+        {% endif %}
+        {% if price_error %}
+          <div class="error-box">{{ price_error }}</div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built with Python, Scikit-learn, Joblib &amp; Flask &bull;
+    <a href="/health" target="_blank">API Health Check</a>
+  </footer>
+
+  <script>
+    function fillHistorySample() {
+      document.getElementById('lag_1').value = 50;
+      document.getElementById('lag_2').value = 48;
+      document.getElementById('lag_3').value = 52;
+      document.getElementById('lag_4').value = 49;
+    }
+    function fillPriceSample() {
+      document.getElementById('store_id').value = 8091;
+      document.getElementById('total_price').value = 150;
+      document.getElementById('base_price').value = 200;
+    }
+  </script>
+</body>
+</html>
