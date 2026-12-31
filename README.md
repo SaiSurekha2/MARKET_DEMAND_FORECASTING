@@ -20,3 +20,13 @@ venv\Scripts\activate          # Windows (use: source venv/bin/activate on Mac/L
 pip install -r requirements.txt
 python -m src.train            # Trains both models, prints metrics, saves to models/
 python app.py                  # Starts Flask app at [http://127.0.0.1:5000](http://127.0.0.1:5000)
+
+
+## Model Evaluation (Chronological 80/20 Split)
+
+| Model | MAE | RMSE | WMAPE | Forecast Bias |
+| :--- | :---: | :---: | :---: | :---: |
+| **Model A (Historical Lags)** | 22.08 | 40.99 | 42.72% | +2.25 |
+| **Model B (Price-Based)** | 25.20 | 42.41 | 48.79% | -0.57 |
+
+> *Note: Trained `.joblib` model files are excluded via `.gitignore` due to size limits. Run `python -m src.train` after installing dependencies to generate them locally in `models/`.*
